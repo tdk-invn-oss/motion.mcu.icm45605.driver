@@ -47,6 +47,8 @@ typedef struct {
 	float    average[3];
 } stats_t;
 
+#define PRINTS_PAUSE_DURATION_US 2000000
+
 /* Static variables */
 static inv_imu_device_t  imu_dev; /* Driver structure */
 static volatile int      int1_flag; /* Flag set when INT1 is received */
@@ -58,6 +60,7 @@ static uint64_t          gyro_start_time_us; /* Gyro startup time to discard sam
 static stats_t           acc_stats; /* Stats for accel */
 static stats_t           gyr_stats; /* Stats for gyro */
 static stats_t           temp_stats; /* Stats for temp */
+static uint64_t          prints_pause_time;
 
 /* Static variables for command interface */
 static uint8_t accel_en; /* Indicates accel state */
@@ -75,6 +78,7 @@ static void sensor_event_cb(inv_imu_sensor_event_t *event);
 static int  get_uart_command();
 static int  print_help();
 static int  print_current_config();
+static int  prints_paused();
 
 /* Main function implementation */
 int main(void)
@@ -105,6 +109,9 @@ int main(void)
 	/* Reset timestamp and interrupt flag */
 	int1_flag      = 0;
 	int1_timestamp = 0;
+
+	/* Init pause time variable */
+	prints_pause_time = 0;
 
 	do {
 		/* Poll device for data */
@@ -137,32 +144,34 @@ int main(void)
 				rc |= inv_imu_adv_parse_fifo_data(&imu_dev, fifo_data, fifo_count);
 				SI_CHECK_RC(rc);
 
-				INV_MSG(INV_MSG_LEVEL_INFO, "SI %10llu us   FIFO count %u   Sample count %u",
-				        timestamp, (uint32_t)fifo_count, MAX(acc_stats.count, gyr_stats.count));
+				if (!prints_paused()) {
+					INV_MSG(INV_MSG_LEVEL_INFO, "SI %10llu us   FIFO count %u   Sample count %u",
+					        timestamp, (uint32_t)fifo_count, MAX(acc_stats.count, gyr_stats.count));
 
-				if (accel_en)
-					snprintf(accel_str, 60, "Average Accel:% 8.2f % 8.2f % 8.2f g",
-					         acc_stats.average[0], acc_stats.average[1], acc_stats.average[2]);
-				else
-					snprintf(accel_str, 60, "Average Accel:       -        -        -  ");
+					if (accel_en)
+						snprintf(accel_str, 60, "Average Accel:% 8.2f % 8.2f % 8.2f g",
+						         acc_stats.average[0], acc_stats.average[1], acc_stats.average[2]);
+					else
+						snprintf(accel_str, 60, "Average Accel:       -        -        -  ");
 
-				if (gyro_en)
-					snprintf(gyro_str, 60, "Average Gyro:% 8.2f % 8.2f % 8.2f dps",
-					         gyr_stats.average[0], gyr_stats.average[1], gyr_stats.average[2]);
-				else
-					snprintf(gyro_str, 60, "Average Gyro:       -        -        -    ");
+					if (gyro_en)
+						snprintf(gyro_str, 60, "Average Gyro:% 8.2f % 8.2f % 8.2f dps",
+						         gyr_stats.average[0], gyr_stats.average[1], gyr_stats.average[2]);
+					else
+						snprintf(gyro_str, 60, "Average Gyro:       -        -        -    ");
 
-				/*
-				 * In compressed frames, temperature is only available if
-				 * accel and gyro are enabled.
-				 */
-				if (compression_en && !(accel_en && gyro_en))
-					snprintf(temp_str, 40, "Average Temp: -");
-				else
-					snprintf(temp_str, 40, "Average Temp: % 4.2f degC", temp_stats.average[0]);
+					/*
+					 * In compressed frames, temperature is only available if
+					 * accel and gyro are enabled.
+					 */
+					if (compression_en && !(accel_en && gyro_en))
+						snprintf(temp_str, 40, "Average Temp: -");
+					else
+						snprintf(temp_str, 40, "Average Temp: % 4.2f degC", temp_stats.average[0]);
 
-				INV_MSG(INV_MSG_LEVEL_INFO, "SI %10llu us   %s   %s   %s", timestamp, accel_str,
-				        gyro_str, temp_str);
+					INV_MSG(INV_MSG_LEVEL_INFO, "SI %10llu us   %s   %s   %s", timestamp, accel_str,
+					        gyro_str, temp_str);
+				}
 			}
 		}
 
@@ -461,7 +470,7 @@ static int print_help()
 	INV_MSG(INV_MSG_LEVEL_INFO, "# 'h' : Print this helper");
 	INV_MSG(INV_MSG_LEVEL_INFO, "#");
 
-	si_sleep_us(2000000); /* Give user some time to read */
+	prints_pause_time = si_get_time_us(); /* Give user some time to read */
 
 	return 0;
 }
@@ -477,7 +486,22 @@ static int print_current_config()
 	INV_MSG(INV_MSG_LEVEL_INFO, "# FIFO compression: %s", compression_en ? "Enabled" : "Disabled");
 	INV_MSG(INV_MSG_LEVEL_INFO, "#");
 
-	si_sleep_us(2000000); /* Give user some time to read */
+	prints_pause_time = si_get_time_us(); /* Give user some time to read */
 
+	return 0;
+}
+
+static int prints_paused()
+{
+	/* No ongoing pause */
+	if (prints_pause_time == 0)
+		return 0;
+
+	/* Check if we are still within the pause window */
+	if (si_get_time_us() - prints_pause_time < PRINTS_PAUSE_DURATION_US)
+		return 1;
+
+	/* Pause window expired */
+	prints_pause_time = 0;
 	return 0;
 }

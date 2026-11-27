@@ -43,12 +43,15 @@
  */
 #define FSYNC_FREQUENCY_HZ 30
 
+#define PRINTS_PAUSE_DURATION_US 2000000
+
 /* Static variables */
 static inv_imu_device_t  imu_dev; /* Driver structure */
 static volatile int      int1_flag; /* Flag set when INT1 is received */
 static volatile uint64_t int1_timestamp; /* Store timestamp when int from IMU fires */
 static uint8_t           fifo_data[FIFO_MIRRORING_SIZE]; /* Memory where to store FIFO data */
 static uint64_t          timestamp; /* Interrupt timestamp to be used in callback */
+static uint64_t          prints_pause_time;
 
 /* Static variables for command interface */
 static uint8_t use_fifo; /* Indicates if FSYNC is tagged in FIFO or in sensor registers */
@@ -64,6 +67,7 @@ static int  tag_fsync_in_registers();
 static int  get_uart_command();
 static int  print_help();
 static int  print_current_config();
+static int  prints_paused();
 
 /* Main function implementation */
 int main(void)
@@ -86,6 +90,9 @@ int main(void)
 	/* Reset timestamp and interrupt flag */
 	int1_flag      = 0;
 	int1_timestamp = 0;
+
+	/* Init pause time variable */
+	prints_pause_time = 0;
 
 	do {
 		/* Poll device for data */
@@ -267,6 +274,9 @@ static void sensor_event_cb(inv_imu_sensor_event_t *event)
 		gyro_dps[1] = (float)(event->gyro[1] * gyro_fsr_dps) / max_lsb;
 		gyro_dps[2] = (float)(event->gyro[2] * gyro_fsr_dps) / max_lsb;
 
+		if (prints_paused())
+			return;
+
 		/* Print data in SI units. */
 		snprintf(gyro_str, 40, "Gyro:% 8.2f % 8.2f % 8.2f dps", gyro_dps[0], gyro_dps[1],
 		         gyro_dps[2]);
@@ -388,7 +398,7 @@ static int print_help()
 	INV_MSG(INV_MSG_LEVEL_INFO, "# 'h' : Print this helper");
 	INV_MSG(INV_MSG_LEVEL_INFO, "#");
 
-	si_sleep_us(2000000); /* Give user some time to read */
+	prints_pause_time = si_get_time_us(); /* Give user some time to read */
 
 	return 0;
 }
@@ -403,7 +413,22 @@ static int print_current_config()
 	        use_fifo ? "FIFO" : "IMU Sensor registers");
 	INV_MSG(INV_MSG_LEVEL_INFO, "#");
 
-	si_sleep_us(2000000); /* Give user some time to read */
+	prints_pause_time = si_get_time_us(); /* Give user some time to read */
 
+	return 0;
+}
+
+static int prints_paused()
+{
+	/* No ongoing pause */
+	if (prints_pause_time == 0)
+		return 0;
+
+	/* Check if we are still within the pause window */
+	if (si_get_time_us() - prints_pause_time < PRINTS_PAUSE_DURATION_US)
+		return 1;
+
+	/* Pause window expired */
+	prints_pause_time = 0;
 	return 0;
 }

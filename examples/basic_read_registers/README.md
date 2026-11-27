@@ -43,47 +43,90 @@ With:
 [I] ###
 [I] ### Example Read registers (using basic API)
 [I] ###
-[I] SI        7116 us   Accel:   -0.02     0.00     1.02 g   Gyro:       -        -        -       Temp:  27.63 degC
-[I] SI       27014 us   Accel:   -0.02     0.00     1.02 g   Gyro:   -2.20     0.12     0.37 dps   Temp:  27.31 degC
-[I] SI       46898 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.06     0.24 dps   Temp:  27.50 degC
-[I] SI       66781 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26    -0.06     0.12 dps   Temp:  27.63 degC
-[I] SI       86665 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.50 degC
-[I] SI      106549 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.69 degC
-[I] SI      126432 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20    -0.06     0.12 dps   Temp:  27.56 degC
-[I] SI      146316 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.69 degC
-[I] SI      166200 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.44 degC
-[I] SI      186084 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26    -0.06     0.12 dps   Temp:  27.50 degC
-[I] SI      205967 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.56 degC
-[I] SI      225851 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26    -0.06     0.06 dps   Temp:  27.63 degC
-[I] SI      245735 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26    -0.06     0.06 dps   Temp:  27.44 degC
-[I] SI      265618 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.44 degC
-[I] SI      285502 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.56 degC
-[I] SI      305386 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.56 degC
-[I] SI      325269 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.63 degC
-[I] SI      345153 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.75 degC
-[I] SI      365037 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.69 degC
-[I] SI      384921 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.50 degC
-[I] SI      404804 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.20     0.00     0.12 dps   Temp:  27.63 degC
-[I] SI      424688 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26    -0.06     0.06 dps   Temp:  27.56 degC
-[I] SI      444572 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.81 degC
-[I] SI      464455 us   Accel:   -0.02     0.01     1.01 g   Gyro:   -2.26     0.00     0.12 dps   Temp:  27.56 degC
-[I] LSB    1438757 us   Accel:    -157       47     8307     Gyro:     -37       -1        2       Temp:    344
-[I] LSB    1458641 us   Accel:    -159       54     8306     Gyro:     -36        1        2       Temp:    328
-[I] LSB    1478524 us   Accel:    -136       62     8312     Gyro:     -37        0        2       Temp:    328
-[I] LSB    1498408 us   Accel:    -148       57     8306     Gyro:     -37       -3        2       Temp:    360
-[I] LSB    1518292 us   Accel:    -160       53     8303     Gyro:     -36        1        2       Temp:    336
-[I] LSB    1538175 us   Accel:    -148       48     8309     Gyro:     -36        0        2       Temp:    344
-[I] LSB    1558059 us   Accel:    -150       53     8304     Gyro:     -37       -1        2       Temp:    328
-[I] LSB    1577943 us   Accel:    -144       55     8306     Gyro:     -36        1        2       Temp:    352
-[I] LSB    1597826 us   Accel:    -143       55     8310     Gyro:     -36       -1        2       Temp:    336
-[I] LSB    1617710 us   Accel:    -152       51     8309     Gyro:     -36       -2        2       Temp:    328
-[I] LSB    1637594 us   Accel:    -151       55     8307     Gyro:     -36        0        2       Temp:    336
-[I] LSB    1657478 us   Accel:    -146       54     8307     Gyro:     -36        0        2       Temp:    288
-[I] LSB    1677361 us   Accel:    -148       48     8306     Gyro:     -36       -1        2       Temp:    328
-[I] LSB    1697245 us   Accel:    -154       50     8309     Gyro:     -37        0        2       Temp:    320
-[I] LSB    1717129 us   Accel:    -151       54     8308     Gyro:     -37       -1        2       Temp:    328
-[I] LSB    1737012 us   Accel:    -147       54     8308     Gyro:     -37       -1        1       Temp:    344
-[I] LSB    1756896 us   Accel:    -146       55     8311     Gyro:     -37        0        2       Temp:    336
-[I] LSB    1776780 us   Accel:    -148       54     8308     Gyro:     -37        0        2       Temp:    344
+[I] SI        7475 us   Accel:       -        -        -     Gyro:       -        -        -       Temp:  23.38 degC
+[I] SI       27363 us   Accel:   -0.09    -0.01     1.01 g   Gyro:       -        -        -       Temp:  23.25 degC
+[I] SI       47251 us   Accel:   -0.09    -0.01     1.01 g   Gyro:       -        -        -       Temp:  23.50 degC
+[I] SI       67140 us   Accel:   -0.09    -0.01     1.01 g   Gyro:       -        -        -       Temp:  23.56 degC
+[I] SI       87029 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.56 degC
+[I] SI      106918 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI      126807 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.06 degC
+[I] SI      146695 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      166584 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI      186473 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI      206362 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      226251 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI      246139 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI      266028 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI      285917 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      305806 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI      325695 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI      345583 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI      365472 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI      385361 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI      405250 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.06 degC
+[I] SI      425139 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.18     0.12 dps   Temp:  23.38 degC
+[I] SI      445027 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.18     0.12 dps   Temp:  23.31 degC
+[I] SI      464916 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI      484805 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI      504694 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.00 degC
+[I] SI      524583 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI      544471 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI      564360 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI      584249 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.18     0.12 dps   Temp:  23.31 degC
+[I] SI      604138 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.18     0.12 dps   Temp:  23.25 degC
+[I] SI      624027 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI      643915 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI      663804 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      683693 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      703582 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.63 degC
+[I] SI      723471 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI      743359 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI      763248 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.18     0.12 dps   Temp:  23.50 degC
+[I] SI      783137 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.18     0.12 dps   Temp:  23.44 degC
+[I] SI      803026 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.56 degC
+[I] SI      822915 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI      842803 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.06 degC
+[I] SI      862692 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      882581 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.50 degC
+[I] SI      902470 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI      922359 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI      942247 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.50 degC
+[I] SI      962136 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI      982025 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI     1001914 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI     1021803 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.31    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI     1041691 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.38 degC
+[I] SI     1061580 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI     1081469 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI     1101358 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI     1121247 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI     1141135 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI     1161024 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI     1180913 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] SI     1200802 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI     1220691 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI     1240579 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.18     0.12 dps   Temp:  23.13 degC
+[I] SI     1260468 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.31 degC
+[I] SI     1280357 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.06 degC
+[I] SI     1300246 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI     1320135 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.19 degC
+[I] SI     1340023 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.25 degC
+[I] SI     1359912 us   Accel:   -0.09    -0.01     1.00 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.13 degC
+[I] SI     1379801 us   Accel:   -0.09    -0.01     1.01 g   Gyro:    0.37    -0.12     0.12 dps   Temp:  23.44 degC
+[I] Disabling SI print.
+[I] Enabling LSB print.
+[I] LSB    1399690 us   Accel:    -734      -82     8231     Gyro:       6       -2        2       Temp:   -248
+[I] LSB    1419578 us   Accel:    -735      -86     8234     Gyro:       6       -2        2       Temp:   -216
+[I] LSB    1439467 us   Accel:    -734      -84     8238     Gyro:       5       -2        2       Temp:   -216
+[I] LSB    1459356 us   Accel:    -732      -82     8232     Gyro:       6       -2        2       Temp:   -200
+[I] LSB    1479245 us   Accel:    -731      -84     8235     Gyro:       6       -2        2       Temp:   -224
+[I] LSB    1499134 us   Accel:    -732      -84     8233     Gyro:       5       -2        2       Temp:   -200
+[I] LSB    1519022 us   Accel:    -736      -82     8234     Gyro:       5       -2        2       Temp:   -208
+[I] LSB    1538911 us   Accel:    -735      -83     8236     Gyro:       6       -2        2       Temp:   -208
+[I] LSB    1558800 us   Accel:    -732      -84     8227     Gyro:       6       -2        2       Temp:   -240
+[I] LSB    1578689 us   Accel:    -733      -83     8231     Gyro:       5       -2        2       Temp:   -224
+[I] LSB    1598578 us   Accel:    -733      -82     8237     Gyro:       5       -3        2       Temp:   -192
+[I] LSB    1618466 us   Accel:    -732      -83     8238     Gyro:       6       -2        2       Temp:   -208
+[I] LSB    1638355 us   Accel:    -733      -83     8235     Gyro:       6       -2        2       Temp:   -208
 ```
 

@@ -1,6 +1,12 @@
 # adv_read_fifo
 
-This application demonstrates how to retrieve data from the FIFO using the advanced driver. FIFO threshold is set to 1 packet and configured on INT1. Accel and gyro ODR are set to 50 Hz.
+This application demonstrates how to read sensor data from the FIFO using the advanced driver.
+
+The FIFO watermark is set to 1 packet and will assert INT1. The accelerometer and gyroscope are enabled at 50 Hz.
+
+Data are reported as ASCII characters on the terminal. To avoid loosing data, it is recommend to set an ODR below 800 Hz.
+
+FIFO timestamp is reported only when both the accelerometer and the gyroscope are enabled. If either sensor is disabled, FIFO timestamp is not reported.
 
 ## Command interface
 

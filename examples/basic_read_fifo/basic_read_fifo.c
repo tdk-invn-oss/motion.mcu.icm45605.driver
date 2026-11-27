@@ -38,10 +38,18 @@
  */
 #define SERIF_TYPE UI_SPI4
 
+/* Control accelerometer FSR being used */
+#define ACCEL_FSR_G (ACCEL_CONFIG0_ACCEL_UI_FS_SEL_4_G)
+/* Control gyroscope FSR being used */
+#define GYRO_FSR_DPS (GYRO_CONFIG0_GYRO_UI_FS_SEL_2000_DPS)
+
+#define PRINTS_PAUSE_DURATION_US 2000000
+
 /* Static variables */
 static inv_imu_device_t  imu_dev; /* Driver structure */
 static volatile int      int1_flag; /* Flag set when INT1 is received */
 static volatile uint64_t int1_timestamp; /* Store timestamp when int from IMU fires */
+static uint64_t          prints_pause_time;
 
 /* Static variables for command interface */
 static uint8_t print_si; /* Indicates if data should be printed in SI */
@@ -63,6 +71,9 @@ static void int_cb(void *context, unsigned int int_num);
 static int  get_uart_command();
 static int  print_help();
 static int  print_current_config();
+static int  gyro_fsr_bitfield_to_dps(const gyro_config0_gyro_ui_fs_sel_t bitfield);
+static int  accel_fsr_bitfield_to_g(const accel_config0_accel_ui_fs_sel_t bitfield);
+static int  prints_paused();
 
 /* Main function implementation */
 int main(void)
@@ -136,9 +147,9 @@ int main(void)
 					 * Temperature is coded as 8-bits signed with a scale factor of 2 and an 
 					 * offset of 25 °C.
 					 */
-					int max_lsb           = hires_en ? 524288 : 32768;
-					int accel_fsr_g       = hires_en ? 32 : 4;
-					int gyro_fsr_dps      = hires_en ? 4000 : 2000;
+					int max_lsb      = hires_en ? 524288 : 32768;
+					int accel_fsr_g  = hires_en ? 32 : accel_fsr_bitfield_to_g(ACCEL_FSR_G);
+					int gyro_fsr_dps = hires_en ? 4000 : gyro_fsr_bitfield_to_dps(GYRO_FSR_DPS);
 					int temp_scale_factor = hires_en ? 128 : 2;
 					int temp_offset_c     = 25;
 
@@ -245,55 +256,58 @@ int main(void)
 					gyro_dps[2] = (float)(gyro_raw[2] * gyro_fsr_dps) / max_lsb;
 					temp_degc   = (float)temp_offset_c + ((float)temp_raw / temp_scale_factor);
 
-					if (accel_en && gyro_en)
-						snprintf(fifo_time_str, 30, "FIFO Time: %5hu us", fifo_timestamp);
-					else
-						snprintf(fifo_time_str, 30, "FIFO Time:     -");
-
-					/* Print data in SI units */
-					if (print_si) {
-						if (is_accel_data_valid)
-							snprintf(accel_str, 40, "Accel:% 8.2f % 8.2f % 8.2f g", accel_g[0],
-							         accel_g[1], accel_g[2]);
+					if (!prints_paused()) {
+						if (accel_en && gyro_en)
+							snprintf(fifo_time_str, 30, "FIFO Time: %5hu us", fifo_timestamp);
 						else
-							snprintf(accel_str, 40, "Accel:       -        -        -  ");
+							snprintf(fifo_time_str, 30, "FIFO Time:     -");
 
-						if (is_gyro_data_valid)
-							snprintf(gyro_str, 40, "Gyro:% 8.2f % 8.2f % 8.2f dps", gyro_dps[0],
-							         gyro_dps[1], gyro_dps[2]);
-						else
-							snprintf(gyro_str, 40, "Gyro:       -        -        -    ");
+						/* Print data in SI units */
+						if (print_si) {
+							if (is_accel_data_valid)
+								snprintf(accel_str, 40, "Accel:% 8.2f % 8.2f % 8.2f g", accel_g[0],
+								         accel_g[1], accel_g[2]);
+							else
+								snprintf(accel_str, 40, "Accel:       -        -        -  ");
 
-						if (is_temp_data_valid)
-							snprintf(temp_str, 20, "Temp: % 4.2f degC", temp_degc);
-						else
-							snprintf(temp_str, 20, "Temp:  N/A  ");
+							if (is_gyro_data_valid)
+								snprintf(gyro_str, 40, "Gyro:% 8.2f % 8.2f % 8.2f dps", gyro_dps[0],
+								         gyro_dps[1], gyro_dps[2]);
+							else
+								snprintf(gyro_str, 40, "Gyro:       -        -        -    ");
 
-						INV_MSG(INV_MSG_LEVEL_INFO, "SI  %10llu us   %s   %s   %s   %s", timestamp,
-						        accel_str, gyro_str, temp_str, fifo_time_str);
-					}
+							if (is_temp_data_valid)
+								snprintf(temp_str, 20, "Temp: % 4.2f degC", temp_degc);
+							else
+								snprintf(temp_str, 20, "Temp:  N/A  ");
 
-					/* Print LSB data. */
-					if (print_lsb) {
-						if (is_accel_data_valid)
-							snprintf(accel_str, 40, "Accel:% 8d % 8d % 8d", accel_raw[0],
-							         accel_raw[1], accel_raw[2]);
-						else
-							snprintf(accel_str, 40, "Accel:       -        -        -");
+							INV_MSG(INV_MSG_LEVEL_INFO, "SI  %10llu us   %s   %s   %s   %s",
+							        timestamp, accel_str, gyro_str, temp_str, fifo_time_str);
+						}
 
-						if (is_gyro_data_valid)
-							snprintf(gyro_str, 40, "Gyro:% 8d % 8d % 8d", gyro_raw[0], gyro_raw[1],
-							         gyro_raw[2]);
-						else
-							snprintf(gyro_str, 40, "Gyro:       -        -        -");
+						/* Print LSB data. */
+						if (print_lsb) {
+							if (is_accel_data_valid)
+								snprintf(accel_str, 40, "Accel:% 8d % 8d % 8d", accel_raw[0],
+								         accel_raw[1], accel_raw[2]);
+							else
+								snprintf(accel_str, 40, "Accel:       -        -        -");
 
-						if (is_temp_data_valid)
-							snprintf(temp_str, 20, "Temp: % 6d", temp_raw);
-						else
-							snprintf(temp_str, 20, "Temp:  N/A  ");
+							if (is_gyro_data_valid)
+								snprintf(gyro_str, 40, "Gyro:% 8d % 8d % 8d", gyro_raw[0],
+								         gyro_raw[1], gyro_raw[2]);
+							else
+								snprintf(gyro_str, 40, "Gyro:       -        -        -");
 
-						INV_MSG(INV_MSG_LEVEL_INFO, "LSB %10llu us   %s     %s       %s        %s",
-						        timestamp, accel_str, gyro_str, temp_str, fifo_time_str);
+							if (is_temp_data_valid)
+								snprintf(temp_str, 20, "Temp: % 6d", temp_raw);
+							else
+								snprintf(temp_str, 20, "Temp:  N/A  ");
+
+							INV_MSG(INV_MSG_LEVEL_INFO,
+							        "LSB %10llu us   %s     %s       %s        %s", timestamp,
+							        accel_str, gyro_str, temp_str, fifo_time_str);
+						}
 					}
 				}
 			}
@@ -389,8 +403,8 @@ static int setup_imu()
 	SI_CHECK_RC(rc);
 
 	/* Set FSR */
-	rc |= inv_imu_set_accel_fsr(&imu_dev, ACCEL_CONFIG0_ACCEL_UI_FS_SEL_4_G);
-	rc |= inv_imu_set_gyro_fsr(&imu_dev, GYRO_CONFIG0_GYRO_UI_FS_SEL_2000_DPS);
+	rc |= inv_imu_set_accel_fsr(&imu_dev, ACCEL_FSR_G);
+	rc |= inv_imu_set_gyro_fsr(&imu_dev, GYRO_FSR_DPS);
 	SI_CHECK_RC(rc);
 
 	/* Set ODR */
@@ -401,6 +415,11 @@ static int setup_imu()
 	/* Set BW = ODR/4 */
 	rc |= inv_imu_set_accel_ln_bw(&imu_dev, IPREG_SYS2_REG_131_ACCEL_UI_LPFBW_DIV_4);
 	rc |= inv_imu_set_gyro_ln_bw(&imu_dev, IPREG_SYS1_REG_172_GYRO_UI_LPFBW_DIV_4);
+	SI_CHECK_RC(rc);
+
+	/* Set AVG=1x for LP mode (allows widest range of ODR) */
+	rc |= inv_imu_set_accel_lp_avg(&imu_dev, IPREG_SYS2_REG_129_ACCEL_LP_AVG_1);
+	rc |= inv_imu_set_gyro_lp_avg(&imu_dev, IPREG_SYS1_REG_170_GYRO_LP_AVG_1);
 	SI_CHECK_RC(rc);
 
 	/* Set power modes */
@@ -454,6 +473,9 @@ static int configure_accel(uint8_t en)
 	rc |= inv_imu_set_accel_mode(&imu_dev, accel_mode);
 	SI_CHECK_RC(rc);
 
+	rc |= inv_imu_flush_fifo(&imu_dev);
+	SI_CHECK_RC(rc);
+
 	return 0;
 }
 
@@ -484,6 +506,9 @@ static int configure_gyro(uint8_t en)
 	rc |= inv_imu_set_gyro_mode(&imu_dev, gyro_mode);
 	SI_CHECK_RC(rc);
 
+	rc |= inv_imu_flush_fifo(&imu_dev);
+	SI_CHECK_RC(rc);
+
 	return 0;
 }
 
@@ -496,6 +521,9 @@ static int configure_hires(uint8_t en)
 	rc |= inv_imu_get_fifo_config(&imu_dev, &fifo_config);
 	fifo_config.hires_en = en;
 	rc |= inv_imu_set_fifo_config(&imu_dev, &fifo_config);
+	SI_CHECK_RC(rc);
+
+	rc |= inv_imu_flush_fifo(&imu_dev);
 	SI_CHECK_RC(rc);
 
 	return 0;
@@ -585,7 +613,7 @@ static int print_help()
 	INV_MSG(INV_MSG_LEVEL_INFO, "# 'h' : Print this helper");
 	INV_MSG(INV_MSG_LEVEL_INFO, "#");
 
-	si_sleep_us(2000000); /* Give user some time to read */
+	prints_pause_time = si_get_time_us(); /* Give user some time to read */
 
 	return 0;
 }
@@ -605,7 +633,72 @@ static int print_current_config()
 	INV_MSG(INV_MSG_LEVEL_INFO, "# Data in LSB are %s", print_lsb ? "printed" : "hidden");
 	INV_MSG(INV_MSG_LEVEL_INFO, "#");
 
-	si_sleep_us(2000000); /* Give user some time to read */
+	prints_pause_time = si_get_time_us(); /* Give user some time to read */
 
+	return 0;
+}
+
+/* Convert gyro FSR bitfield to dps for SI printing */
+static int gyro_fsr_bitfield_to_dps(const gyro_config0_gyro_ui_fs_sel_t bitfield)
+{
+	switch (bitfield) {
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_15_625_DPS:
+		return 15;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_31_25_DPS:
+		return 31;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_62_5_DPS:
+		return 62;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_125_DPS:
+		return 125;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_250_DPS:
+		return 250;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_500_DPS:
+		return 500;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_1000_DPS:
+		return 1000;
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_2000_DPS:
+		return 2000;
+#if INV_IMU_HIGH_FSR_SUPPORTED
+	case GYRO_CONFIG0_GYRO_UI_FS_SEL_4000_DPS:
+		return 4000;
+#endif
+	default:
+		return INV_IMU_ERROR_BAD_ARG;
+	}
+}
+
+/* Convert accel FSR bitfield to gee for SI printing */
+static int accel_fsr_bitfield_to_g(const accel_config0_accel_ui_fs_sel_t bitfield)
+{
+	switch (bitfield) {
+	case ACCEL_CONFIG0_ACCEL_UI_FS_SEL_2_G:
+		return 2;
+	case ACCEL_CONFIG0_ACCEL_UI_FS_SEL_4_G:
+		return 4;
+	case ACCEL_CONFIG0_ACCEL_UI_FS_SEL_8_G:
+		return 8;
+	case ACCEL_CONFIG0_ACCEL_UI_FS_SEL_16_G:
+		return 16;
+#if INV_IMU_HIGH_FSR_SUPPORTED
+	case ACCEL_CONFIG0_ACCEL_UI_FS_SEL_32_G:
+		return 32;
+#endif
+	default:
+		return INV_IMU_ERROR_BAD_ARG;
+	}
+}
+
+static int prints_paused()
+{
+	/* No ongoing pause */
+	if (prints_pause_time == 0)
+		return 0;
+
+	/* Check if we are still within the pause window */
+	if (si_get_time_us() - prints_pause_time < PRINTS_PAUSE_DURATION_US)
+		return 1;
+
+	/* Pause window expired */
+	prints_pause_time = 0;
 	return 0;
 }

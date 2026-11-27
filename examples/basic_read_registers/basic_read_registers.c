@@ -387,17 +387,21 @@ static int get_uart_command()
 	switch (cmd) {
 	case 's':
 		print_si = !print_si;
+		INV_MSG(INV_MSG_LEVEL_INFO, "%s SI print.", print_si ? "Enabling" : "Disabling");
 		break;
 	case 'l':
 		print_lsb = !print_lsb;
+		INV_MSG(INV_MSG_LEVEL_INFO, "%s LSB print.", print_lsb ? "Enabling" : "Disabling");
 		break;
 	case 'a':
 		rc |= configure_accel(!accel_en);
 		accel_en = !accel_en;
+		INV_MSG(INV_MSG_LEVEL_INFO, "%s Accel.", accel_en ? "Enabling" : "Disabling");
 		break;
 	case 'g':
 		rc |= configure_gyro(!gyro_en);
 		gyro_en = !gyro_en;
+		INV_MSG(INV_MSG_LEVEL_INFO, "%s Gyro.", gyro_en ? "Enabling" : "Disabling");
 		break;
 	case 'p':
 		use_ln = !use_ln;

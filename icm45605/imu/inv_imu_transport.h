@@ -66,12 +66,11 @@ typedef struct {
 	void *              context;
 	inv_imu_read_reg_t  read_reg; /**< Function pointer to read register(s). */
 	inv_imu_write_reg_t write_reg; /**< Function pointer to write register(s). */
-	uint32_t            serif_type; /**< Serial interface type. */
-
 	/** @brief Callback to sleep function.
 	 *  @param[in] us  Time to sleep in microseconds.
 	 */
 	void (*sleep_us)(uint32_t us);
+	uint32_t serif_type; /**< Serial interface type. */
 
 } inv_imu_transport_t;
 

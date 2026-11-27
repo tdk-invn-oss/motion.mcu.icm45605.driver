@@ -1,17 +1,17 @@
 # adv_fifo_compression
 
-This application demonstrates how to retrieve data from the FIFO while using FIFO compression.
+This application demonstrates how to read sensor data from the FIFO with FIFO compression enabled.
 
-It enables accel and/or gyro in Low-Noise mode at 50 Hz and enables/disable compression upon user request through UART.
+The FIFO watermark is set to 16 packets. One non-compressed packet is sent every 8 packets. The accelerometer and gyroscope are enabled at 50 Hz in Low-Noise mode.
 
-FIFO compression is enabled by default, with an interrupt threshold of 16 packets and a non-compressed frame every 8 frames.
+When FIFO compression is enabled, temperature data is reported only when both the accelerometer and the gyroscope are enabled. If either sensor is disabled, temperature data is not reported. When FIFO compression is disabled, temperature data is reported.
 
 ## Command interface
 
 This application allows the following command to be sent through UART:
 * `a`: to enable/disable accelerometer (defaults to enable).
 * `g`: to enable/disable gyroscope (defaults to enable).
-* `f`: to enable/disable FIFO compression (defaults to disable).
+* `f`: to enable/disable FIFO compression (defaults to enable).
 * `c`: to print current configuration.
 * `h`: to print help screen.
 
